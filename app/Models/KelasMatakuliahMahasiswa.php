@@ -11,6 +11,7 @@ class KelasMatakuliahMahasiswa extends Model
     protected $fillable = [
         'kelas_id',
         'mahasiswa_id',
+        'source',
     ];
 
     public function kelas()

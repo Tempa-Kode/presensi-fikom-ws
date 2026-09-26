@@ -17,6 +17,7 @@ class Kelas extends Model
         'prodi_id',
         'tahun_akademik_id',
         'kode_kelas',
+        'siak_key',
         'nama_kelas',
     ];
 

@@ -20,6 +20,16 @@ class Matakuliah extends Model
         'semester',
     ];
 
+    protected function casts(): array
+    {
+        return [
+            'sks' => 'integer',
+            'sks_teori' => 'integer',
+            'sks_prak' => 'integer',
+            'semester' => 'integer',
+        ];
+    }
+
     public function prodi(): BelongsTo
     {
         return $this->belongsTo(Prodi::class);

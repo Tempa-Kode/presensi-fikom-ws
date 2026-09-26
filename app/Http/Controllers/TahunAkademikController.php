@@ -33,7 +33,7 @@ class TahunAkademikController extends Controller
     {
         $validasi = $request->validate([
             'kode' => 'required|integer|unique:tahun_akademik,kode',
-            'nama_tahun' => 'required|unique:tahun_akademik,nama_tahun',
+            'nama_tahun' => 'required',
             'is_active' => 'nullable|boolean',
         ]);
         $validasi['is_active'] = $request->boolean('is_active');
@@ -74,7 +74,7 @@ class TahunAkademikController extends Controller
     {
         $validasi = $request->validate([
             'kode' => 'required|integer|unique:tahun_akademik,kode,' . $id,
-            'nama_tahun' => 'required|unique:tahun_akademik,nama_tahun,' . $id,
+            'nama_tahun' => 'required',
             'is_active' => 'nullable|boolean',
         ]);
         $validasi['is_active'] = $request->boolean('is_active');
