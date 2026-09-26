@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use Illuminate\Http\Request;
+use App\Models\Setting;
 use App\Models\TahunAkademik;
 use Illuminate\Support\Facades\DB;
 
@@ -13,7 +14,7 @@ class TahunAkademikController extends Controller
      */
     public function index()
     {
-        $data = TahunAkademik::latest()->get();
+        $data = TahunAkademik::orderByDesc('kode')->get();
         return view('tahun_akademik.index', compact('data'));
     }
 
@@ -31,12 +32,24 @@ class TahunAkademikController extends Controller
     public function store(Request $request)
     {
         $validasi = $request->validate([
+            'kode' => 'required|integer|unique:tahun_akademik,kode',
             'nama_tahun' => 'required|unique:tahun_akademik,nama_tahun',
+            'is_active' => 'nullable|boolean',
         ]);
+        $validasi['is_active'] = $request->boolean('is_active');
 
         DB::beginTransaction();
         try {
-            TahunAkademik::create($validasi);
+            if ($validasi['is_active']) {
+                TahunAkademik::query()->update(['is_active' => false]);
+            }
+
+            $tahunAkademik = TahunAkademik::create($validasi);
+
+            if ($tahunAkademik->is_active) {
+                Setting::setValue('tahun_akademik_aktif_id', $tahunAkademik->id);
+            }
+
             DB::commit();
             return redirect()->route('data.tahun_akademik')->with('success', 'Data tahun akademik berhasil disimpan.');
         } catch (\Exception $e) {
@@ -60,13 +73,30 @@ class TahunAkademikController extends Controller
     public function update(Request $request, $id)
     {
         $validasi = $request->validate([
+            'kode' => 'required|integer|unique:tahun_akademik,kode,' . $id,
             'nama_tahun' => 'required|unique:tahun_akademik,nama_tahun,' . $id,
+            'is_active' => 'nullable|boolean',
         ]);
+        $validasi['is_active'] = $request->boolean('is_active');
 
         DB::beginTransaction();
         try {
             $tahunAkademik = TahunAkademik::findOrFail($id);
+
+            if ($validasi['is_active']) {
+                TahunAkademik::query()
+                    ->whereKeyNot($tahunAkademik->id)
+                    ->update(['is_active' => false]);
+            }
+
             $tahunAkademik->update($validasi);
+
+            if ($tahunAkademik->is_active) {
+                Setting::setValue('tahun_akademik_aktif_id', $tahunAkademik->id);
+            } elseif (Setting::activeTahunAkademikId() === (string) $tahunAkademik->id) {
+                Setting::setValue('tahun_akademik_aktif_id', null);
+            }
+
             DB::commit();
             return redirect()->route('data.tahun_akademik')->with('success', 'Data tahun akademik berhasil diperbarui.');
         } catch (\Exception $e) {
@@ -83,6 +113,9 @@ class TahunAkademikController extends Controller
         DB::beginTransaction();
         try {
             $tahunAkademik = TahunAkademik::findOrFail($id);
+            if (Setting::activeTahunAkademikId() === (string) $tahunAkademik->id) {
+                Setting::setValue('tahun_akademik_aktif_id', null);
+            }
             $tahunAkademik->delete();
             DB::commit();
             return redirect()->route('data.tahun_akademik')->with('success', 'Data tahun akademik berhasil dihapus.');

@@ -31,6 +31,10 @@ class PengaturanController extends Controller
 
         DB::beginTransaction();
         try {
+            TahunAkademik::query()->update(['is_active' => false]);
+            TahunAkademik::query()
+                ->whereKey($request->tahun_akademik_id)
+                ->update(['is_active' => true]);
             Setting::setValue('tahun_akademik_aktif_id', $request->tahun_akademik_id);
             DB::commit();
             return redirect()->route('data.pengaturan')->with('success', 'Tahun Akademik aktif berhasil diperbarui');

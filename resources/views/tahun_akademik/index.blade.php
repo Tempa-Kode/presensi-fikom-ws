@@ -27,7 +27,9 @@
                             <thead>
                                 <tr>
                                     <th>No</th>
+                                    <th class="d-none d-sm-table-cell">Kode</th>
                                     <th class="d-none d-sm-table-cell">Nama Tahun Akademik</th>
+                                    <th class="d-none d-sm-table-cell">Status</th>
                                     <th class="d-none d-md-table-cell">Aksi</th>
                                 </tr>
                             </thead>
@@ -35,7 +37,15 @@
                                 @foreach ($data as $item)
                                     <tr>
                                         <td>{{ $loop->iteration }}</td>
+                                        <td>{{ $item->kode }}</td>
                                         <td>{{ $item->nama_tahun }}</td>
+                                        <td>
+                                            @if ($item->is_active)
+                                                <span class="badge badge-success">Aktif</span>
+                                            @else
+                                                <span class="badge badge-secondary">Tidak Aktif</span>
+                                            @endif
+                                        </td>
                                         <td class="d-none d-md-table-cell">
                                             <div class="btn-group">
                                                 <a href="{{ route("data.tahun_akademik.edit", $item->id) }}"
