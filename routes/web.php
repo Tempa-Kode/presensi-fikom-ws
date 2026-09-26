@@ -74,6 +74,8 @@ Route::prefix('data')->middleware('auth')->group(function () {
         Route::get('/', [App\Http\Controllers\MahasiswaController::class, 'index'])->name('data.mahasiswa');
         Route::get('/tambah', [App\Http\Controllers\MahasiswaController::class, 'create'])->name('data.mahasiswa.create');
         Route::post('/simpan', [App\Http\Controllers\MahasiswaController::class, 'store'])->name('data.mahasiswa.store');
+        Route::post('/sinkron', [App\Http\Controllers\MahasiswaController::class, 'sync'])->name('data.mahasiswa.sync');
+        Route::get('/sinkron/{syncRun}', [App\Http\Controllers\MahasiswaController::class, 'syncStatus'])->name('data.mahasiswa.sync.status');
         Route::get('/{id}/edit', [App\Http\Controllers\MahasiswaController::class, 'edit'])->name('data.mahasiswa.edit');
         Route::put('/{id}/update', [App\Http\Controllers\MahasiswaController::class, 'update'])->name('data.mahasiswa.update');
         Route::delete('/{id}/hapus', [App\Http\Controllers\MahasiswaController::class, 'destroy'])->name('data.mahasiswa.delete');

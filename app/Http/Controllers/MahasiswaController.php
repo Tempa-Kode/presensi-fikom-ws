@@ -4,18 +4,69 @@ namespace App\Http\Controllers;
 
 use App\Models\User;
 use App\Models\Prodi;
+use App\Models\MahasiswaSyncRun;
+use App\Jobs\SyncMahasiswaChunk;
+use App\Services\Siak\MahasiswaSyncService;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 
 class MahasiswaController extends Controller
 {
+    private const SYNC_CHUNK_SIZE = 25;
     /**
      * menampilkan seluruh daftar mahasiswa
      */
     public function index()
     {
-        $data = User::where('role', 'mahasiswa')->oldest()->get();
-        return view('mahasiswa.index', compact('data'));
+        $data = User::with('prodi')->where('role', 'mahasiswa')->oldest()->get();
+        $prodi = Prodi::orderBy('kode_prodi')->get();
+
+        return view('mahasiswa.index', compact('data', 'prodi'));
+    }
+
+    /**
+     * Menyinkronkan Mahasiswa aktif dari SIAK berdasarkan Prodi yang dipilih.
+     */
+    public function sync(Request $request, MahasiswaSyncService $mahasiswaSyncService)
+    {
+        $validated = $request->validate(['prodi_id' => 'required|exists:prodi,id']);
+        $prodi = Prodi::findOrFail($validated['prodi_id']);
+
+        try {
+            $mahasiswa = $mahasiswaSyncService->prepare($prodi);
+            $syncRun = MahasiswaSyncRun::query()->create([
+                'prodi_id' => $prodi->id,
+                'total' => count($mahasiswa),
+            ]);
+
+            if ($mahasiswa === []) {
+                $syncRun->update(['status' => 'completed']);
+            } else {
+                foreach (array_chunk($mahasiswa, self::SYNC_CHUNK_SIZE) as $chunk) {
+                    SyncMahasiswaChunk::dispatch($syncRun->id, $chunk)->onQueue('mahasiswa-sync');
+                }
+            }
+
+            return response()->json([
+                'sync_run_id' => $syncRun->id,
+                'status_url' => route('data.mahasiswa.sync.status', $syncRun),
+            ], 202);
+        } catch (\Throwable $th) {
+            return response()->json(['message' => 'Sinkronisasi Mahasiswa gagal: '.$th->getMessage()], 422);
+        }
+    }
+
+    public function syncStatus(MahasiswaSyncRun $syncRun)
+    {
+        return response()->json([
+            'status' => $syncRun->status,
+            'total' => $syncRun->total,
+            'processed' => $syncRun->processed,
+            'created' => $syncRun->created,
+            'updated' => $syncRun->updated,
+            'percent' => $syncRun->total === 0 ? 100 : (int) floor($syncRun->processed / $syncRun->total * 100),
+            'error_message' => $syncRun->error_message,
+        ]);
     }
 
     /**
