@@ -35,4 +35,14 @@ return [
         ],
     ],
 
+    'siak' => [
+        'url' => env('API_SIAK_URL'),
+        // API_SIAK_USEERNAME is kept as a temporary fallback for the existing .env.
+        'username' => env('API_SIAK_USERNAME'),
+        'password' => env('API_SIAK_PASSWORD'),
+        'login_path' => env('API_SIAK_LOGIN_PATH', '/login'),
+        'timeout' => (int) env('API_SIAK_TIMEOUT', 15),
+        'token_cache_key' => env('API_SIAK_TOKEN_CACHE_KEY', 'siak.access_token'),
+    ],
+
 ];

@@ -19,6 +19,7 @@ Route::prefix('data')->middleware('auth')->group(function () {
         Route::get('/', [App\Http\Controllers\ProdiController::class, 'index'])->name('data.prodi');
         Route::get('/tambah', [App\Http\Controllers\ProdiController::class, 'create'])->name('data.prodi.create');
         Route::post('/simpan', [App\Http\Controllers\ProdiController::class, 'store'])->name('data.prodi.store');
+        Route::post('/sinkron', [App\Http\Controllers\ProdiController::class, 'sync'])->name('data.prodi.sync');
         Route::get('/{id}/edit', [App\Http\Controllers\ProdiController::class, 'edit'])->name('data.prodi.edit');
         Route::put('/{id}/update', [App\Http\Controllers\ProdiController::class, 'update'])->name('data.prodi.update');
         Route::delete('/{id}/hapus', [App\Http\Controllers\ProdiController::class, 'destroy'])->name('data.prodi.delete');

@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use App\Models\Prodi;
 use App\Models\User;
+use App\Services\Siak\ProdiSyncService;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 
@@ -46,6 +47,28 @@ class ProdiController extends Controller
         } catch (\Throwable $th) {
             DB::rollBack();
             return redirect()->back()->withInput()->with('error', 'Terjadi kesalahan saat menyimpan data prodi: ' . $th->getMessage());
+        }
+    }
+
+    /**
+     * Menyinkronkan Prodi aktif dari SIAK untuk Fakultas FIKOM.
+     */
+    public function sync(ProdiSyncService $prodiSyncService)
+    {
+        try {
+            $result = $prodiSyncService->sync();
+
+            return redirect()->route('data.prodi')->with(
+                'success',
+                sprintf(
+                    'Sinkronisasi Prodi berhasil: %d data baru, %d data diperbarui, %d data tidak aktif dilewati.',
+                    $result['created'],
+                    $result['updated'],
+                    $result['skipped'],
+                ),
+            );
+        } catch (\Throwable $th) {
+            return redirect()->route('data.prodi')->with('error', 'Sinkronisasi Prodi gagal: '.$th->getMessage());
         }
     }
 
