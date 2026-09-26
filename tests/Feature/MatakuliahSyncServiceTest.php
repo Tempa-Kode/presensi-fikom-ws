@@ -34,7 +34,7 @@ class MatakuliahSyncServiceTest extends TestCase
             'https://siak.test/matakuliah?kd_prodi=084' => Http::response([
                 'status' => 'success',
                 'data' => [
-                    ['kd_matkul' => '08420010404', 'nm_matkul' => 'Algoritma dan Pemrograman', 'total_sks' => 4, 'semester' => 1, 'kd_prodi' => '084'],
+                    ['kd_matkul' => '08420010404', 'nm_matkul' => 'Algoritma dan Pemrograman', 'sks_teori' => 3, 'sks_prak' => 1, 'total_sks' => 4, 'semester' => 1, 'kd_prodi' => '084'],
                 ],
             ]),
         ]);
@@ -47,6 +47,8 @@ class MatakuliahSyncServiceTest extends TestCase
             'kode_matkul' => '08420010404',
             'nama_matkul' => 'Algoritma dan Pemrograman',
             'sks' => 4,
+            'sks_teori' => 3,
+            'sks_prak' => 1,
             'semester' => 1,
         ]);
         $this->assertSame($prodi->id, Matakuliah::query()->firstOrFail()->prodi_id);

@@ -42,11 +42,25 @@
                                 </div>
                             </div>
                             <div class="row mb-3">
-                                <label for="sks" class="col-sm-2 col-form-label">SKS <span
+                                <label for="sks" class="col-sm-2 col-form-label">Total SKS <span
                                         class="text-danger">*</span></label>
                                 <div class="col-sm-10">
-                                    <input type="text" class="form-control" id="sks" name="sks"
+                                    <input type="number" min="0" class="form-control" id="sks" name="sks"
                                         value="{{ old("sks") }}">
+                                </div>
+                            </div>
+                            <div class="row mb-3">
+                                <label for="sks_teori" class="col-sm-2 col-form-label">SKS Teori <span class="text-danger">*</span></label>
+                                <div class="col-sm-10">
+                                    <input type="number" min="0" class="form-control" id="sks_teori" name="sks_teori"
+                                        value="{{ old('sks_teori', 0) }}">
+                                </div>
+                            </div>
+                            <div class="row mb-3">
+                                <label for="sks_prak" class="col-sm-2 col-form-label">SKS Praktikum <span class="text-danger">*</span></label>
+                                <div class="col-sm-10">
+                                    <input type="number" min="0" class="form-control" id="sks_prak" name="sks_prak"
+                                        value="{{ old('sks_prak', 0) }}">
                                 </div>
                             </div>
                             <div class="row mb-3">

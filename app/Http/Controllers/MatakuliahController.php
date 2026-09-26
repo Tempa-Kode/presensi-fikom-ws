@@ -57,9 +57,17 @@ class MatakuliahController extends Controller
         $validasi = $request->validate([
             'kode_matkul' => 'required|unique:matakuliah,kode_matkul',
             'nama_matkul' => 'required',
-            'sks' => 'required|integer',
-            'semester' => 'required|integer',
+            'sks' => 'required|integer|min:0',
+            'sks_teori' => 'required|integer|min:0',
+            'sks_prak' => 'required|integer|min:0',
+            'semester' => 'required|integer|min:1',
         ]);
+
+        if ($validasi['sks'] !== $validasi['sks_teori'] + $validasi['sks_prak']) {
+            return redirect()->back()
+                ->withInput()
+                ->withErrors(['sks' => 'Total SKS harus sama dengan SKS teori ditambah SKS praktikum.']);
+        }
 
         DB::beginTransaction();
         try {
@@ -89,9 +97,17 @@ class MatakuliahController extends Controller
         $validasi = $request->validate([
             'kode_matkul' => 'required|unique:matakuliah,kode_matkul,' . $id,
             'nama_matkul' => 'required',
-            'sks' => 'required|integer',
-            'semester' => 'required|integer',
+            'sks' => 'required|integer|min:0',
+            'sks_teori' => 'required|integer|min:0',
+            'sks_prak' => 'required|integer|min:0',
+            'semester' => 'required|integer|min:1',
         ]);
+
+        if ($validasi['sks'] !== $validasi['sks_teori'] + $validasi['sks_prak']) {
+            return redirect()->back()
+                ->withInput()
+                ->withErrors(['sks' => 'Total SKS harus sama dengan SKS teori ditambah SKS praktikum.']);
+        }
 
         DB::beginTransaction();
         try {

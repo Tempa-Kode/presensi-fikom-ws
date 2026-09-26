@@ -15,6 +15,8 @@ class Matakuliah extends Model
         'kode_matkul',
         'nama_matkul',
         'sks',
+        'sks_teori',
+        'sks_prak',
         'semester',
     ];
 

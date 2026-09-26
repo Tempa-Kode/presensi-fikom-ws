@@ -45,7 +45,9 @@
                                         <th class="d-none d-sm-table-cell">Kode Matkul</th>
                                         <th class="d-none d-sm-table-cell">Matakuliah</th>
                                         <th class="d-none d-sm-table-cell">Prodi</th>
-                                        <th class="d-none d-sm-table-cell">SKS</th>
+                                        <th class="d-none d-sm-table-cell">Total SKS</th>
+                                        <th class="d-none d-sm-table-cell">SKS Teori</th>
+                                        <th class="d-none d-sm-table-cell">SKS Praktikum</th>
                                         <th class="d-none d-sm-table-cell">Semester</th>
                                         <th class="d-none d-md-table-cell">Aksi</th>
                                     </tr>
@@ -58,6 +60,8 @@
                                             <td>{{ $item->nama_matkul }}</td>
                                             <td class="d-none d-sm-table-cell">{{ $item->prodi?->nama_prodi ?? '-' }}</td>
                                             <td>{{ $item->sks }}</td>
+                                            <td>{{ $item->sks_teori }}</td>
+                                            <td>{{ $item->sks_prak }}</td>
                                             <td>{{ $item->semester }}</td>
                                             <td class="d-none d-md-table-cell">
                                                 <div class="btn-group">

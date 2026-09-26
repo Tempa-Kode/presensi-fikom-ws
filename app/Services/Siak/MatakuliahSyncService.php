@@ -34,6 +34,8 @@ class MatakuliahSyncService
                     [
                         'nama_matkul' => $item['nama_matkul'],
                         'sks' => $item['sks'],
+                        'sks_teori' => $item['sks_teori'],
+                        'sks_prak' => $item['sks_prak'],
                         'semester' => $item['semester'],
                     ],
                 );
@@ -47,7 +49,7 @@ class MatakuliahSyncService
 
     /**
      * @param array<int, mixed> $data
-     * @return array<int, array{kode_matkul: string, nama_matkul: string, sks: int, semester: int}>
+     * @return array<int, array{kode_matkul: string, nama_matkul: string, sks: int, sks_teori: int, sks_prak: int, semester: int}>
      */
     private function mapMatakuliah(array $data, string $kodeProdi): array
     {
@@ -62,12 +64,17 @@ class MatakuliahSyncService
             $kode = trim((string) ($item['kd_matkul'] ?? ''));
             $nama = trim((string) ($item['nm_matkul'] ?? ''));
             $sks = $item['total_sks'] ?? null;
+            $sksTeori = $item['sks_teori'] ?? null;
+            $sksPrak = $item['sks_prak'] ?? null;
             $semester = $item['semester'] ?? null;
 
             if (
                 $kode === '' || $nama === '' || (string) ($item['kd_prodi'] ?? '') !== $kodeProdi
                 || mb_strlen($kode) > 20 || mb_strlen($nama) > 50
-                || filter_var($sks, FILTER_VALIDATE_INT) === false || filter_var($semester, FILTER_VALIDATE_INT) === false
+                || filter_var($sks, FILTER_VALIDATE_INT) === false || filter_var($sksTeori, FILTER_VALIDATE_INT) === false
+                || filter_var($sksPrak, FILTER_VALIDATE_INT) === false || filter_var($semester, FILTER_VALIDATE_INT) === false
+                || (int) $sks < 0 || (int) $sksTeori < 0 || (int) $sksPrak < 0 || (int) $semester < 1
+                || (int) $sks !== (int) $sksTeori + (int) $sksPrak
             ) {
                 throw new RuntimeException(sprintf('Data Matakuliah SIAK pada urutan %d tidak valid.', $index + 1));
             }
@@ -81,6 +88,8 @@ class MatakuliahSyncService
                 'kode_matkul' => $kode,
                 'nama_matkul' => $nama,
                 'sks' => (int) $sks,
+                'sks_teori' => (int) $sksTeori,
+                'sks_prak' => (int) $sksPrak,
                 'semester' => (int) $semester,
             ];
         }
