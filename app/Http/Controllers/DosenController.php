@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Models\User;
+use App\Services\Siak\DosenSyncService;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 
@@ -62,6 +63,23 @@ class DosenController extends Controller
                     'error' => 'Terjadi kesalahan saat menyimpan data: ' . $e->getMessage()
                 ]
             )->withInput();
+        }
+    }
+
+    /**
+     * Menyinkronkan Dosen aktif dari SIAK untuk Fakultas FIKOM.
+     */
+    public function sync(DosenSyncService $dosenSyncService)
+    {
+        try {
+            $result = $dosenSyncService->sync();
+
+            return redirect()->route('data.dosen')->with(
+                'success',
+                sprintf('Sinkronisasi Dosen berhasil: %d data baru dan %d data diperbarui.', $result['created'], $result['updated']),
+            );
+        } catch (\Throwable $th) {
+            return redirect()->route('data.dosen')->with('error', 'Sinkronisasi Dosen gagal: '.$th->getMessage());
         }
     }
 

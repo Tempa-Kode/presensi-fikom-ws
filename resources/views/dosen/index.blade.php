@@ -4,19 +4,14 @@
     <div class="container">
         <div class="row">
             <div class="col-12">
-                @if (session("success"))
-                    <div class="alert alert-success" role="alert">
-                        {{ session("success") }}
-                    </div>
-                @elseif (session("error"))
-                    <div class="alert alert-danger" role="alert">
-                        {{ session("error") }}
-                    </div>
-                @endif
                 <div class="card">
                     <div class="card-header">
                         <h3 class="card-title">Data Dosen</h3>
                         <div class="card-options">
+                            <form id="sync-dosen-form" action="{{ route('data.dosen.sync') }}" method="POST" class="d-inline">
+                                @csrf
+                                <button type="button" id="sync-dosen-button" class="btn btn-sm btn-warning">Sinkron Data</button>
+                            </form>
                             <a href="{{ route("data.dosen.create") }}" class="btn btn-sm btn-primary text-white">Tambah
                                 Data</a>
                         </div>
@@ -64,3 +59,30 @@
         </div>
     </div>
 @endsection
+
+@push('scripts')
+    <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+    <script>
+        document.getElementById('sync-dosen-button').addEventListener('click', function () {
+            Swal.fire({
+                title: 'Apakah anda yakin untuk melakukan Sinkronisasi?',
+                text: 'Data Dosen akan diperbarui menggunakan data terbaru dari SIAK.',
+                icon: 'warning',
+                showCancelButton: true,
+                confirmButtonText: 'Ya, Sinkronkan',
+                cancelButtonText: 'Batal',
+                reverseButtons: true,
+            }).then(function (result) {
+                if (result.isConfirmed) {
+                    document.getElementById('sync-dosen-form').submit();
+                }
+            });
+        });
+
+        @if (session('success'))
+            Swal.fire({ icon: 'success', title: 'Berhasil', text: @json(session('success')) });
+        @elseif (session('error'))
+            Swal.fire({ icon: 'error', title: 'Gagal', text: @json(session('error')) });
+        @endif
+    </script>
+@endpush

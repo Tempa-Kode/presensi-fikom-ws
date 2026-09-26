@@ -11,6 +11,7 @@ Route::prefix('data')->middleware('auth')->group(function () {
         Route::get('/', [App\Http\Controllers\DosenController::class, 'index'])->name('data.dosen');
         Route::get('/tambah', [App\Http\Controllers\DosenController::class, 'create'])->name('data.dosen.create');
         Route::post('/simpan', [App\Http\Controllers\DosenController::class, 'store'])->name('data.dosen.store');
+        Route::post('/sinkron', [App\Http\Controllers\DosenController::class, 'sync'])->name('data.dosen.sync');
         Route::get('/{id}/edit', [App\Http\Controllers\DosenController::class, 'edit'])->name('data.dosen.edit');
         Route::put('/{id}/update', [App\Http\Controllers\DosenController::class, 'update'])->name('data.dosen.update');
         Route::delete('/{id}/hapus', [App\Http\Controllers\DosenController::class, 'destroy'])->name('data.dosen.delete');
