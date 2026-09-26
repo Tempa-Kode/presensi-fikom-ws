@@ -1,0 +1,10 @@
+public/assets/
+public/demo/
+public/vendor/
+*.pdf
+*.png
+*.jpg
+*.jpeg
+*.svg
+*.gif
+*.webp
