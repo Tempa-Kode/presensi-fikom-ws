@@ -23,6 +23,7 @@
                                     <th>No</th>
                                     <th class="d-none d-sm-table-cell">Kode Prodi</th>
                                     <th class="d-none d-sm-table-cell">Nama Prodi</th>
+                                    <th class="d-none d-sm-table-cell">Fakultas</th>
                                     <th class="d-none d-sm-table-cell">Ketua Prodi</th>
                                     <th class="d-none d-md-table-cell">Aksi</th>
                                 </tr>
@@ -33,6 +34,7 @@
                                         <td>{{ $loop->iteration }}</td>
                                         <td>{{ $item->kode_prodi }}</td>
                                         <td class="d-none d-sm-table-cell">{{ $item->nama_prodi }}</td>
+                                        <td class="d-none d-sm-table-cell">{{ $item->fakultas?->nama_fakultas ?? '-' }}</td>
                                         <td class="d-none d-sm-table-cell">{{ $item->kaprodi->nama ?? '-' }}</td>
                                         <td class="d-none d-md-table-cell">
                                             <div class="btn-group">

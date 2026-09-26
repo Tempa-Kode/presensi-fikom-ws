@@ -25,6 +25,19 @@
                     </div>
                     <div class="card-body">
                         <div class="row mb-3">
+                            <label for="fakultas_id" class="col-sm-2 col-form-label">Fakultas</label>
+                            <div class="col-sm-10">
+                                <select class="form-control" id="fakultas_id" name="fakultas_id">
+                                    <option value="">Pilih Fakultas</option>
+                                    @foreach ($fakultas as $item)
+                                        <option value="{{ $item->id }}" {{ old('fakultas_id') == $item->id ? 'selected' : '' }}>
+                                            {{ $item->kode_fakultas }} - {{ $item->nama_fakultas }}
+                                        </option>
+                                    @endforeach
+                                </select>
+                            </div>
+                        </div>
+                        <div class="row mb-3">
                             <label for="kode_prodi" class="col-sm-2 col-form-label">Kode Prodi <span
                                     class="text-danger">*</span></label>
                             <div class="col-sm-10">

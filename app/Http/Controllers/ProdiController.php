@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Models\Prodi;
+use App\Models\Fakultas;
 use App\Models\User;
 use App\Services\Siak\ProdiSyncService;
 use Illuminate\Http\Request;
@@ -15,7 +16,7 @@ class ProdiController extends Controller
      */
     public function index()
     {
-        $data = Prodi::latest()->get();
+        $data = Prodi::with('fakultas')->latest()->get();
         return view('prodi.index', compact('data'));
     }
 
@@ -25,7 +26,8 @@ class ProdiController extends Controller
     public function create()
     {
         $dosen = User::where('role', 'dosen')->get();
-        return view('prodi.create', compact('dosen'));
+        $fakultas = Fakultas::orderBy('kode_fakultas')->get();
+        return view('prodi.create', compact('dosen', 'fakultas'));
     }
 
     /**
@@ -34,6 +36,7 @@ class ProdiController extends Controller
     public function store(Request $request)
     {
         $validasi = $request->validate([
+            'fakultas_id' => 'nullable|exists:fakultas,id',
             'kode_prodi' => 'required|unique:prodi,kode_prodi',
             'nama_prodi' => 'required|unique:prodi,nama_prodi',
             'kaprodi_id' => 'nullable|exists:users,id',
@@ -79,7 +82,8 @@ class ProdiController extends Controller
     {
         $data = Prodi::findOrFail($id);
         $dosen = User::where('role', 'dosen')->get();
-        return view('prodi.edit', compact('data', 'dosen'));
+        $fakultas = Fakultas::orderBy('kode_fakultas')->get();
+        return view('prodi.edit', compact('data', 'dosen', 'fakultas'));
     }
 
     /**
@@ -88,6 +92,7 @@ class ProdiController extends Controller
     public function update(Request $request, string $id)
     {
         $validasi = $request->validate([
+            'fakultas_id' => 'nullable|exists:fakultas,id',
             'kode_prodi' => 'required|unique:prodi,kode_prodi,' . $id,
             'nama_prodi' => 'required|unique:prodi,nama_prodi,' . $id,
             'kaprodi_id' => 'nullable|exists:users,id',

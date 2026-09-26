@@ -16,6 +16,15 @@ Route::prefix('data')->middleware('auth')->group(function () {
         Route::put('/{id}/update', [App\Http\Controllers\DosenController::class, 'update'])->name('data.dosen.update');
         Route::delete('/{id}/hapus', [App\Http\Controllers\DosenController::class, 'destroy'])->name('data.dosen.delete');
     });
+    Route::prefix('fakultas')->group(function () {
+        Route::get('/', [App\Http\Controllers\FakultasController::class, 'index'])->name('data.fakultas');
+        Route::get('/tambah', [App\Http\Controllers\FakultasController::class, 'create'])->name('data.fakultas.create');
+        Route::post('/simpan', [App\Http\Controllers\FakultasController::class, 'store'])->name('data.fakultas.store');
+        Route::post('/sinkron', [App\Http\Controllers\FakultasController::class, 'sync'])->name('data.fakultas.sync');
+        Route::get('/{fakultas}/edit', [App\Http\Controllers\FakultasController::class, 'edit'])->name('data.fakultas.edit');
+        Route::put('/{fakultas}/update', [App\Http\Controllers\FakultasController::class, 'update'])->name('data.fakultas.update');
+        Route::delete('/{fakultas}/hapus', [App\Http\Controllers\FakultasController::class, 'destroy'])->name('data.fakultas.delete');
+    });
     Route::prefix('prodi')->group(function () {
         Route::get('/', [App\Http\Controllers\ProdiController::class, 'index'])->name('data.prodi');
         Route::get('/tambah', [App\Http\Controllers\ProdiController::class, 'create'])->name('data.prodi.create');

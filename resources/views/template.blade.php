@@ -133,6 +133,11 @@
                                             class="fe fe-box"></i> Data Jadwal</a>
                                 </li>
                                 <li class="nav-item">
+                                    <a href="{{ route("data.fakultas") }}"
+                                        class="nav-link {{ Route::currentRouteName() == "data.fakultas" ? "text-primary" : "" }}"><i
+                                            class="fe fe-box"></i> Data Fakultas</a>
+                                </li>
+                                <li class="nav-item">
                                     <a href="{{ route("data.prodi" )}}"
                                         class="nav-link {{ Route::currentRouteName() == "data.prodi" ? "text-primary" : "" }}"><i
                                             class="fe fe-box"></i> Data Prodi</a>

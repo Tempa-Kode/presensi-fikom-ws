@@ -3,6 +3,7 @@
 namespace App\Services\Siak;
 
 use App\Models\Prodi;
+use App\Models\Fakultas;
 use Illuminate\Support\Facades\DB;
 use RuntimeException;
 
@@ -25,13 +26,22 @@ class ProdiSyncService
         $skipped = count($response['data']) - count($prodiAktif);
 
         return DB::transaction(function () use ($prodiAktif, $skipped): array {
+            $fakultas = Fakultas::query()->where('kode_fakultas', '08')->first();
+
+            if ($fakultas === null) {
+                throw new RuntimeException('Fakultas dengan kode 08 belum disinkronkan. Sinkronkan Data Fakultas terlebih dahulu.');
+            }
+
             $created = 0;
             $updated = 0;
 
             foreach ($prodiAktif as $prodi) {
                 $model = Prodi::query()->updateOrCreate(
                     ['kode_prodi' => $prodi['kode_prodi']],
-                    ['nama_prodi' => $prodi['nama_prodi']],
+                    [
+                        'fakultas_id' => $fakultas->id,
+                        'nama_prodi' => $prodi['nama_prodi'],
+                    ],
                 );
 
                 $model->wasRecentlyCreated ? $created++ : $updated++;
