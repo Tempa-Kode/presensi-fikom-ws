@@ -3,6 +3,8 @@
 namespace App\Http\Controllers;
 
 use App\Models\Matakuliah;
+use App\Models\Prodi;
+use App\Services\Siak\MatakuliahSyncService;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 
@@ -13,8 +15,30 @@ class MatakuliahController extends Controller
      */
     public function index()
     {
-        $data = Matakuliah::latest()->get();
-        return view('matakuliah.index', compact('data'));
+        $data = Matakuliah::with('prodi')->latest()->get();
+        $prodi = Prodi::orderBy('kode_prodi')->get();
+
+        return view('matakuliah.index', compact('data', 'prodi'));
+    }
+
+    /**
+     * Menyinkronkan Matakuliah dari SIAK berdasarkan Prodi yang dipilih.
+     */
+    public function sync(Request $request, MatakuliahSyncService $matakuliahSyncService)
+    {
+        $validated = $request->validate(['prodi_id' => 'required|exists:prodi,id']);
+        $prodi = Prodi::findOrFail($validated['prodi_id']);
+
+        try {
+            $result = $matakuliahSyncService->sync($prodi);
+
+            return redirect()->route('data.matakuliah')->with(
+                'success',
+                sprintf('%d Matakuliah baru dan %d Matakuliah diperbarui untuk %s.', $result['created'], $result['updated'], $prodi->nama_prodi),
+            );
+        } catch (\Throwable $th) {
+            return redirect()->route('data.matakuliah')->with('error', 'Sinkronisasi Matakuliah gagal: '.$th->getMessage());
+        }
     }
 
     /**
