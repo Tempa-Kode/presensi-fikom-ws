@@ -38,7 +38,7 @@ class ProdiController extends Controller
         $validasi = $request->validate([
             'fakultas_id' => 'nullable|exists:fakultas,id',
             'kode_prodi' => 'required|unique:prodi,kode_prodi',
-            'nama_prodi' => 'required|unique:prodi,nama_prodi',
+            'nama_prodi' => 'required',
             'kaprodi_id' => 'nullable|exists:users,id',
         ]);
 
@@ -94,7 +94,7 @@ class ProdiController extends Controller
         $validasi = $request->validate([
             'fakultas_id' => 'nullable|exists:fakultas,id',
             'kode_prodi' => 'required|unique:prodi,kode_prodi,' . $id,
-            'nama_prodi' => 'required|unique:prodi,nama_prodi,' . $id,
+            'nama_prodi' => 'required',
             'kaprodi_id' => 'nullable|exists:users,id',
         ]);
 

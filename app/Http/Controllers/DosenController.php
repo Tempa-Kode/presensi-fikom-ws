@@ -3,19 +3,24 @@
 namespace App\Http\Controllers;
 
 use App\Models\User;
+use App\Models\Fakultas;
+use App\Models\DosenSyncRun;
+use App\Jobs\SyncDosenChunk;
 use App\Services\Siak\DosenSyncService;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 
 class DosenController extends Controller
 {
+    private const SYNC_CHUNK_SIZE = 25;
     /**
      * menampilkan seluruh daftar dosen
      */
     public function index()
     {
-        $data = User::where('role', 'dosen')->oldest()->get();
-        return view('dosen.index', compact('data'));
+        $data = User::with('prodi.fakultas')->where('role', 'dosen')->oldest()->get();
+        $fakultas = Fakultas::orderBy('kode_fakultas')->get();
+        return view('dosen.index', compact('data', 'fakultas'));
     }
 
     /**
@@ -67,20 +72,48 @@ class DosenController extends Controller
     }
 
     /**
-     * Menyinkronkan Dosen aktif dari SIAK untuk Fakultas FIKOM.
+     * Menyinkronkan Dosen aktif dari SIAK untuk Fakultas yang dipilih.
      */
-    public function sync(DosenSyncService $dosenSyncService)
+    public function sync(Request $request, DosenSyncService $dosenSyncService)
     {
-        try {
-            $result = $dosenSyncService->sync();
+        $validated = $request->validate(['fakultas_id' => 'required|exists:fakultas,id']);
+        $fakultas = Fakultas::findOrFail($validated['fakultas_id']);
 
-            return redirect()->route('data.dosen')->with(
-                'success',
-                sprintf('Sinkronisasi Dosen berhasil: %d data baru dan %d data diperbarui.', $result['created'], $result['updated']),
-            );
+        try {
+            $dosen = $dosenSyncService->prepare($fakultas);
+            $syncRun = DosenSyncRun::query()->create([
+                'fakultas_id' => $fakultas->id,
+                'total' => count($dosen),
+            ]);
+
+            if ($dosen === []) {
+                $syncRun->update(['status' => 'completed']);
+            } else {
+                foreach (array_chunk($dosen, self::SYNC_CHUNK_SIZE) as $chunk) {
+                    SyncDosenChunk::dispatch($syncRun->id, $chunk)->onQueue('dosen-sync');
+                }
+            }
+
+            return response()->json([
+                'sync_run_id' => $syncRun->id,
+                'status_url' => route('data.dosen.sync.status', $syncRun),
+            ], 202);
         } catch (\Throwable $th) {
-            return redirect()->route('data.dosen')->with('error', 'Sinkronisasi Dosen gagal: '.$th->getMessage());
+            return response()->json(['message' => 'Sinkronisasi Dosen gagal: '.$th->getMessage()], 422);
         }
+    }
+
+    public function syncStatus(DosenSyncRun $syncRun)
+    {
+        return response()->json([
+            'status' => $syncRun->status,
+            'total' => $syncRun->total,
+            'processed' => $syncRun->processed,
+            'created' => $syncRun->created,
+            'updated' => $syncRun->updated,
+            'percent' => $syncRun->total === 0 ? 100 : (int) floor($syncRun->processed / $syncRun->total * 100),
+            'error_message' => $syncRun->error_message,
+        ]);
     }
 
     /**

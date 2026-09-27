@@ -2,7 +2,10 @@
 
 namespace Tests\Feature;
 
+use App\Jobs\SyncDosenChunk;
+use App\Models\DosenSyncRun;
 use App\Models\Prodi;
+use App\Models\Fakultas;
 use App\Models\User;
 use App\Services\Siak\DosenSyncService;
 use Illuminate\Foundation\Testing\RefreshDatabase;
@@ -16,7 +19,12 @@ class DosenSyncServiceTest extends TestCase
 
     public function test_it_creates_active_dosen_with_a_bcrypt_nidn_password_and_prodi(): void
     {
+        $fakultas = Fakultas::query()->create([
+            'kode_fakultas' => '08',
+            'nama_fakultas' => 'ILMU KOMPUTER',
+        ]);
         $prodi = Prodi::query()->create([
+            'fakultas_id' => $fakultas->id,
             'kode_prodi' => '084',
             'nama_prodi' => 'Teknik Informatika',
         ]);
@@ -42,9 +50,20 @@ class DosenSyncServiceTest extends TestCase
             ]),
         ]);
 
-        $result = app(DosenSyncService::class)->sync();
+        $service = app(DosenSyncService::class);
+        $dosen = $service->prepare($fakultas);
+        $syncRun = DosenSyncRun::query()->create([
+            'fakultas_id' => $fakultas->id,
+            'total' => count($dosen),
+        ]);
 
-        $this->assertSame(['created' => 2, 'updated' => 0], $result);
+        (new SyncDosenChunk($syncRun->id, $dosen))->handle($service);
+        $syncRun->refresh();
+
+        $this->assertSame('completed', $syncRun->status);
+        $this->assertSame(2, $syncRun->processed);
+        $this->assertSame(2, $syncRun->created);
+        $this->assertSame(0, $syncRun->updated);
         $this->assertDatabaseHas('users', [
             'nidn' => '0124118502',
             'nama' => 'Alex Rikki',

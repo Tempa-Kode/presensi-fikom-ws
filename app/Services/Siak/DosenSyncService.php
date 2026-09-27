@@ -3,6 +3,7 @@
 namespace App\Services\Siak;
 
 use App\Models\Prodi;
+use App\Models\Fakultas;
 use App\Models\User;
 use Illuminate\Support\Facades\DB;
 use RuntimeException;
@@ -11,32 +12,44 @@ class DosenSyncService
 {
     public function __construct(private readonly SiakApiClient $siakApiClient) {}
 
-    /**
-     * @return array{created: int, updated: int}
-     */
-    public function sync(): array
+    /** @return array<int, array{nidn: string, nama: string, email: string|null, prodi_id: int|null}> */
+    public function prepare(Fakultas $fakultas): array
     {
-        $response = $this->siakApiClient->get('/dosen', ['kd_fakultas' => '08']);
+        $response = $this->siakApiClient->get('/dosen', ['kd_fakultas' => $fakultas->kode_fakultas]);
 
         if (($response['status'] ?? null) !== 'success' || ! is_array($response['data'] ?? null)) {
             throw new RuntimeException('Respons data Dosen dari SIAK tidak valid.');
         }
 
-        $dosenAktif = $this->activeDosen($response['data']);
-        $prodiIds = $this->prodiIds($dosenAktif);
+        $dosenAktif = $this->safeEmails($this->activeDosen($response['data']));
+        $prodiIds = $this->prodiIds($dosenAktif, $fakultas);
 
-        return DB::transaction(function () use ($dosenAktif, $prodiIds): array {
+        return array_map(fn (array $dosen): array => [
+            'nidn' => $dosen['nidn'],
+            'nama' => $dosen['nama'],
+            'email' => $dosen['email'],
+            'prodi_id' => $dosen['kode_prodi'] === '' ? null : $prodiIds[$dosen['kode_prodi']],
+        ], $dosenAktif);
+    }
+
+    /**
+     * @param array<int, array{nidn: string, nama: string, email: string|null, prodi_id: int|null}> $dosen
+     * @return array{created: int, updated: int}
+     */
+    public function syncChunk(array $dosen): array
+    {
+        return DB::transaction(function () use ($dosen): array {
             $created = 0;
             $updated = 0;
 
-            foreach ($dosenAktif as $dosen) {
+            foreach ($dosen as $dosen) {
                 $user = User::query()->firstOrNew(['nidn' => $dosen['nidn']]);
                 $isNew = ! $user->exists;
 
                 $user->fill([
                     'nama' => $dosen['nama'],
                     'email' => $dosen['email'],
-                    'prodi_id' => $dosen['kode_prodi'] === '' ? null : $prodiIds[$dosen['kode_prodi']],
+                    'prodi_id' => $dosen['prodi_id'],
                     'role' => 'dosen',
                 ]);
 
@@ -108,16 +121,53 @@ class DosenSyncService
      * @param array<int, array{nidn: string, nama: string, email: string|null, kode_prodi: string}> $dosenAktif
      * @return array<string, int>
      */
-    private function prodiIds(array $dosenAktif): array
+    private function prodiIds(array $dosenAktif, Fakultas $fakultas): array
     {
         $kodeProdi = array_values(array_unique(array_filter(array_column($dosenAktif, 'kode_prodi'))));
-        $prodiIds = Prodi::query()->whereIn('kode_prodi', $kodeProdi)->pluck('id', 'kode_prodi')->all();
+        $prodiIds = Prodi::query()
+            ->where('fakultas_id', $fakultas->id)
+            ->whereIn('kode_prodi', $kodeProdi)
+            ->pluck('id', 'kode_prodi')
+            ->all();
         $tidakDitemukan = array_values(array_diff($kodeProdi, array_keys($prodiIds)));
 
         if ($tidakDitemukan !== []) {
-            throw new RuntimeException('Prodi belum tersinkron: '.implode(', ', $tidakDitemukan).'.');
+            throw new RuntimeException('Prodi Fakultas '.$fakultas->kode_fakultas.' belum tersinkron: '.implode(', ', $tidakDitemukan).'.');
         }
 
         return $prodiIds;
+    }
+
+    /**
+     * @param array<int, array{nidn: string, nama: string, email: string|null, kode_prodi: string}> $dosen
+     * @return array<int, array{nidn: string, nama: string, email: string|null, kode_prodi: string}>
+     */
+    private function safeEmails(array $dosen): array
+    {
+        $emails = array_values(array_filter(array_column($dosen, 'email')));
+        $emailCount = array_count_values($emails);
+        $emailPemilik = User::query()
+            ->whereIn('email', array_keys($emailCount))
+            ->get(['nidn', 'email'])
+            ->groupBy('email');
+
+        foreach ($dosen as &$item) {
+            $email = $item['email'];
+
+            if ($email === null || $emailCount[$email] > 1) {
+                $item['email'] = null;
+                continue;
+            }
+
+            $pemilikLain = $emailPemilik->get($email, collect())
+                ->contains(fn (User $user): bool => $user->nidn !== $item['nidn']);
+
+            if ($pemilikLain) {
+                $item['email'] = null;
+            }
+        }
+        unset($item);
+
+        return $dosen;
     }
 }
