@@ -8,6 +8,11 @@ Route::post(
     [App\Http\Controllers\Api\KelasController::class, 'daftarKelas']
 )->middleware('auth:sanctum');
 
+Route::get(
+    '/krs/status',
+    [App\Http\Controllers\Api\KrsSyncController::class, 'status'],
+)->middleware('auth:sanctum');
+
 Route::post(
     '/krs/sinkron',
     App\Http\Controllers\Api\KrsSyncController::class,

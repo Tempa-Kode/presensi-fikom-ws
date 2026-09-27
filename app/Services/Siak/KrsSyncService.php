@@ -6,6 +6,7 @@ use App\Models\Jam;
 use App\Models\Jadwal;
 use App\Models\Kelas;
 use App\Models\KelasMatakuliahMahasiswa;
+use App\Models\KrsSyncStatus;
 use App\Models\Matakuliah;
 use App\Models\MatakuliahKelas;
 use App\Models\Prodi;
@@ -128,6 +129,14 @@ class KrsSyncService
             } else {
                 $result['removed'] = $query->whereNotIn('kelas_id', $kelasTersinkron)->delete();
             }
+
+            KrsSyncStatus::query()->updateOrCreate(
+                [
+                    'mahasiswa_id' => $mahasiswa->id,
+                    'tahun_akademik_id' => $tahunAkademik->id,
+                ],
+                ['synced_at' => now()],
+            );
 
             return $result;
         });

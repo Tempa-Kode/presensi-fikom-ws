@@ -96,6 +96,10 @@ class KrsSyncServiceTest extends TestCase
             'mahasiswa_id' => $mahasiswa->id,
             'source' => 'siak',
         ]);
+        $this->assertDatabaseHas('krs_sync_statuses', [
+            'mahasiswa_id' => $mahasiswa->id,
+            'tahun_akademik_id' => $tahunAkademik->id,
+        ]);
         $this->assertSame(1, KelasMatakuliahMahasiswa::query()->count());
     }
 }
